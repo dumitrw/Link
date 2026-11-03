@@ -14,25 +14,26 @@
 /* Card Discord principal */
 .discord-card {
   --status-color: rgb(0, 0, 0);
-  background: rgba(0, 0, 0, 0.055);
-  border-radius: 35px;
-  padding: 1.1rem;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 255, 255, 0.09), transparent 42%),
+    linear-gradient(145deg, rgba(18, 20, 26, 0.43), rgba(4, 5, 8, 0.31));
+  border-radius: 30px;
+  padding: 1rem;
   width: 100%;
   box-sizing: border-box;
-  backdrop-filter: blur(3px);
-  border: 1.5px solid rgba(182, 182, 182, 0.575);
-  box-shadow: 0 8px 32px 0 var(--status-color);
-  transition: all 0.3s ease;
+  backdrop-filter: blur(8px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 38px rgba(0, 0, 0, 0.32);
+  transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   margin-bottom: 0.3rem;
   z-index: 998;
-  
 }
 
 .discord-card:hover {
-  backdrop-filter: blur(10px);
-  transform: translateY(0px) rotate(0.5deg);
-  box-shadow: 0 10px 40px 0 var(--status-color);
-  border: 1px solid rgb(255, 255, 255);
+  backdrop-filter: blur(9px) saturate(150%);
+  transform: translateY(0) rotate(0.5deg);
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 44px rgba(0, 0, 0, 0.38);
   z-index: 998;
 }
 .user-section {
@@ -184,7 +185,7 @@
 .activity-container {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.55rem;
   height: auto; /* Schimbat din height: 100% */
   padding: 0.2rem;
   min-height: fit-content; /* Adăugat pentru a permite redimensionarea */
@@ -193,7 +194,7 @@
 .activity-image {
   width: 85px;
   height: 85px;
-  border-radius: 25px;
+  border-radius: 20px;
   object-fit: cover;
   flex-shrink: 0;
   margin-right: 0.5rem;
@@ -263,21 +264,23 @@ transform: scale(1.08)  rotate(-1deg);
 }
 
 .activity-link:hover .activity-section {
-  background: rgba(37, 37, 37, 0.322);
-  transform: translateX(2px);
+  background: rgba(34,  38, 48, 0.52);
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.32);
 }
 
 .activity-section {
-  background: rgba(0, 0, 0, 0.493);
-  padding: 0.8rem;
-  border-radius: 30px;
+  background: linear-gradient(135deg, rgba(22, 24, 30, 0.48), rgba(7, 8, 12, 0.34));
+  padding: 0.75rem;
+  border-radius: 24px;
   width: 100%;
   box-sizing: border-box;
   min-height: auto;
-  backdrop-filter: blur(4px);
-  transition: all 0.3s ease;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  margin-bottom: 1.5rem;
+  backdrop-filter: blur(7px) saturate(140%);
+  transition: background 0.25s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 22px rgba(0, 0, 0, 0.18);
+  margin-bottom: 0.85rem;
 }
 
 .activity-section:last-child {
@@ -285,9 +288,18 @@ transform: scale(1.08)  rotate(-1deg);
 }
 
 .activity-section:hover {
-  background: rgba(83, 83, 83, 0.15);
-  transform: rotate(3deg);
-  border: 1px solid rgba(255, 255, 255, 0.904);
+  background: linear-gradient(135deg, rgba(34, 38, 48, 0.58), rgba(10, 12, 17, 0.44));
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 28px rgba(0, 0, 0, 0.26);
+}
+
+.nuvio-activity .activity-section {
+  border-color: rgba(0, 188, 221, 0.2);
+}
+
+.nuvio-activity .activity-section:hover {
+  border-color: rgba(0, 188, 221, 0.42);
 }
 
 .activity-section strong {
@@ -400,41 +412,66 @@ transform: scale(1.08)  rotate(-1deg);
     
   }
 }
-/* --- NOU: Stiluri specifice pentru activitatea Stremio și bara sa de progres --- */
+/* --- NOU: Stiluri specifice pentru activitatea Nuvio și bara sa de progres --- */
 
-.stremio-activity {
-
+.nuvio-activity {
+  padding: 0.15rem;
 }
 
-.stremio-image {
-    /* Stiluri specifice pentru imaginea activității Stremio dacă e cazul */
+.nuvio-image {
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
-.stremio-progress-wrapper {
+.nuvio-progress-wrapper {
     display: flex;
     align-items: center;
     gap: 7px; /* Spațiu între timp și bară */
     width: 100%;
+    min-width: 0;
     margin-top: 2px; /* Spațiu deasupra barei, ajustează dacă e nevoie */
 }
 
-.stremio-time {
+.nuvio-progress-wrapper.is-paused {
+  margin-top: 0.2rem;
+}
+
+.nuvio-paused-label {
+  color: #e5c46a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.nuvio-time {
     font-size: 0.8em;
     color: #b3b3b3;
     flex-shrink: 0; /* Nu permite textului timpului să se micșoreze */
 }
 
-.stremio-progress-bar {
+.nuvio-progress-bar {
     flex-grow: 1; /* Permite barei să ocupe spațiul rămas */
-    height: 4px;
-    background-color: #535353; /* Gri închis pentru fundalul barei */
-    border-radius: 2px;
-    overflow: hidden; /* Asigură că progresul nu iese din bara */
+    min-width: 24px;
+    height: 6px;
+    background-color: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    overflow: hidden;
 }
 
-.stremio-progress {
+.nuvio-progress {
     height: 100%;
-    background-color: #00bcdd; /* Culoarea Discord, sau o altă culoare dacă vrei */
-    border-radius: 2px;
-    transition: width 0.1s linear; /* Animație fluidă pentru umplerea barei */
+    background: linear-gradient(90deg, #7c5cff, #00bcdd);
+    border-radius: 999px;
+    transition: width 0.8s linear;
+}
+
+@media screen and (max-width: 480px) {
+  .nuvio-image {
+    width: 70px;
+    height: 70px;
+    border-radius: 12px;
+  }
 }

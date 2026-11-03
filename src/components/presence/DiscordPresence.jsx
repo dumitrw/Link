@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import '../css/DiscordPresence.css'; 
 
 const DISCORD_ID = '268156620050006017';
+const NUVIO_APPLICATION_ID = '1538974392376369212';
 
 const MANUAL_BADGES = [
   {
@@ -43,7 +44,7 @@ export default function DiscordPresence() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [stremioElapsed, setStremioElapsed] = useState(0); 
+  const [mediaElapsed, setMediaElapsed] = useState(0);
 
   useEffect(() => {
     const fetchPresence = async () => {
@@ -68,36 +69,26 @@ export default function DiscordPresence() {
   }, []);
 
   useEffect(() => {
-    const stremioActivity = data?.data?.activities?.find(
-      (activity) => activity.name === 'Stremio' && activity.timestamps?.start && activity.timestamps?.end
+    const mediaActivity = data?.data?.activities?.find(
+      (activity) => activity.application_id === NUVIO_APPLICATION_ID && activity.timestamps?.start && activity.timestamps?.end
     );
 
-    if (!stremioActivity) {
-      setStremioElapsed(0); 
+    if (!mediaActivity) {
+      setMediaElapsed(0);
       return;
     }
 
-    const start = stremioActivity.timestamps.start;
-    const end = stremioActivity.timestamps.end;
-    let rafId;
-
-    function updateStremioProgress() {
-      setStremioElapsed(Math.min(Date.now() - start, end - start));
-      rafId = requestAnimationFrame(updateStremioProgress);
-    }
-
-    const currentTime = Date.now();
-    if (currentTime >= start && currentTime < end) {
-      updateStremioProgress(); 
-    } else {
-      setStremioElapsed(end - start); 
-    }
-
-    return () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-      }
+    const start = mediaActivity.timestamps.start;
+    const end = mediaActivity.timestamps.end;
+    const paused = /paused\s*$/i.test(mediaActivity.state || '');
+    const updateMediaProgress = () => {
+      setMediaElapsed(Math.max(0, Math.min(Date.now() - start, end - start)));
     };
+
+    updateMediaProgress();
+    if (paused) return;
+    const interval = setInterval(updateMediaProgress, 1000);
+    return () => clearInterval(interval);
   }, [data]); 
 
   if (loading) return <div>Loading DiscordPresence.jsx ...</div>;
@@ -126,6 +117,10 @@ export default function DiscordPresence() {
     }
 
     return true; // Include toate celelalte activități filtrate
+  }).sort((first, second) => {
+    if (first.application_id === NUVIO_APPLICATION_ID) return -1;
+    if (second.application_id === NUVIO_APPLICATION_ID) return 1;
+    return 0;
   });
   // ---------------------------------------------------
 
@@ -213,21 +208,23 @@ export default function DiscordPresence() {
           </div>
         </div>
 
-        {/* Randăm activitățile filtrate (Stremio, jocuri, VS Code etc.) */}
+        {/* Randăm activitățile filtrate (Nuvio, jocuri, VS Code etc.) */}
         {filteredActivities.map((activity) => {
-          // --- Logică UNIFICATĂ pentru Stremio ---
-          if (activity.name === 'Stremio') {
+          // --- Activitate media Nuvio ---
+          if (activity.application_id === NUVIO_APPLICATION_ID) {
             const hasTimestamps = activity.timestamps?.start && activity.timestamps?.end;
             const start = hasTimestamps ? activity.timestamps.start : 0;
             const end = hasTimestamps ? activity.timestamps.end : 0;
             const duration = end - start;
-            const percent = hasTimestamps ? Math.max(0, Math.min(100, (stremioElapsed / duration) * 100)) : 0;
+            const percent = hasTimestamps ? Math.max(0, Math.min(100, (mediaElapsed / duration) * 100)) : 0;
             const isPlaying = hasTimestamps ? (Date.now() >= start && Date.now() < end) : false;
+            const isPaused = /paused\s*$/i.test(activity.state || '');
+            const episodeState = (activity.state || '').replace(/\s*(?:[·•|—-]\s*|\s+)paused\s*$/i, '').trim();
 
             let mainActivityText = "";
             let activityDisplayImage = null; 
 
-            // Iconița Stremio - ACUM VA APAREA MEREU DACA EXISTA assets.large_image
+            // Folosește artwork-ul TMDB expus de Nuvio în Discord assets.
             if (activity.assets?.large_image) {
                 activityDisplayImage = (
                     <img
@@ -236,37 +233,42 @@ export default function DiscordPresence() {
                         : `https://cdn.discordapp.com/app-assets/${activity.application_id}/${activity.assets.large_image}.png`
                       }
                       alt={activity.assets.large_text || `${activity.name} icon`}
-                      className="activity-image stremio-image"
+                      className="activity-image nuvio-image"
                     />
                 );
             }
 
             if (hasTimestamps) {
-              mainActivityText = isPlaying ? "📺 Urmăresc pe Stremio" : "📺 Am urmărit pe Stremio";
+              mainActivityText = isPlaying ? "📺 Urmăresc pe Nuvio" : "📺 Am urmărit pe Nuvio";
             } else {
-              mainActivityText = `🧭 Caut hentai pe Stremio`; 
+              mainActivityText = "📺 Nuvio";
             }
 
             return (
-              <div key={activity.id} className="activity-link stremio-activity">
+              <div key={activity.id} className="activity-link nuvio-activity">
                 <div className="activity-section">
                   <div className="activity-container">
                     {activityDisplayImage} 
                     <div className="activity-info">
                       <strong>{mainActivityText}</strong>
                       {activity.details && <p className="activity-title">{activity.details}</p>}
-                      {activity.state && <p>{activity.state}</p>}
+                      {episodeState && <p>{episodeState}</p>}
                       
-                      {hasTimestamps && ( 
-                        <div className="stremio-progress-wrapper">
-                          <span className="stremio-time">{formatTime(stremioElapsed)}</span>
-                          <div className="stremio-progress-bar">
-                            <div
-                              className="stremio-progress"
-                              style={{ width: `${percent}%` }}
-                            />
-                          </div>
-                          <span className="stremio-time">{formatTime(duration)}</span>
+                      {(hasTimestamps || isPaused) && (
+                        <div className={`nuvio-progress-wrapper${isPaused ? ' is-paused' : ''}`}>
+                          {isPaused && <span className="nuvio-paused-label">Paused</span>}
+                          {hasTimestamps && (
+                            <>
+                              <span className="nuvio-time">{formatTime(mediaElapsed)}</span>
+                              <div className="nuvio-progress-bar">
+                                <div
+                                  className="nuvio-progress"
+                                  style={{ width: `${percent}%` }}
+                                />
+                              </div>
+                              <span className="nuvio-time">{formatTime(duration)}</span>
+                            </>
+                          )}
                         </div>
                       )}
                     </div>
